@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "name": "Smartphone X1 Pro",
+    "image_url": "https://example.com/images/smartphone-x1-pro.jpg",
+    "description": "Next-generation smartphone with 108MP camera, 6.7-inch AMOLED display, and 5000mAh battery. Ideal for those seeking performance and quality.",
+    "price": 2499.90,
+    "rating": "4.7",
+    "specifications": "Octa-core processor, 8GB RAM, 256GB storage, 5G, Android 14"
+  },
+  {
+    "id": 2,
+    "name": "AirSound Bluetooth Headphones",
+    "image_url": "https://example.com/images/airsound-headphones.jpg",
+    "description": "Wireless headphones with active noise cancellation, 30 hours of battery life, and high-definition sound. Comfortable and water-resistant.",
+    "price": 349.90,
+    "rating": "4.5",
+    "specifications": "Bluetooth 5.3, 30h battery, IPX4 resistance, fast charging"
+  },
+  {
+    "id": 3,
+    "name": "Ultra Slim Notebook",
+    "image_url": "https://example.com/images/ultra-slim-notebook.jpg",
+    "description": "Lightweight and powerful laptop with Intel Core i7 processor, 16GB RAM, and 512GB SSD. Perfect for work and entertainment.",
+    "price": 4599.99,
+    "rating": "4.8",
+    "specifications": "Intel Core i7, 16GB RAM, 512GB SSD, 15.6-inch display, Windows 11"
+  },
+  {
+    "id": 4,
+    "name": "Active Fit Smartwatch",
+    "image_url": "https://example.com/images/active-fit-smartwatch.jpg",
+    "description": "Smartwatch with activity tracking, heart rate monitoring, and built-in GPS. Modern and durable design.",
+    "price": 599.00,
+    "rating": "4.3",
+    "specifications": "1.4-inch display, 7-day battery, water resistance, smart notifications"
+  },
+  {
+    "id": 5,
+    "name": "Pro Gaming Chair",
+    "image_url": "https://example.com/images/pro-gaming-chair.jpg",
+    "description": "Ergonomic chair with height adjustment, recline, and lumbar support. Guaranteed comfort for long gaming or work sessions.",
+    "price": 1299.90,
+    "rating": "4.6",
+    "specifications": "180° recline, high-density foam, steel frame, adjustable armrests"
+  }
+]
