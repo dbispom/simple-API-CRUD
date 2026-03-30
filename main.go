@@ -1,7 +1,7 @@
 package main
 
 import (
-	"../router"
+	"router"
 )
 
 func main() {
