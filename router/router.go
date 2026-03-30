@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"../controller"
+	"controller"
 )
 
 func SetupRouter() *gin.Engine {
