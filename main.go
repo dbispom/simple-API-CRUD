@@ -1,7 +1,7 @@
 package main
 
 import (
-	"controller"
+	"../router"
 )
 
 func main() {
