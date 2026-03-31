@@ -8,6 +8,8 @@
 # Test output
 result.xml
 *.out
+coverage
+coverage.txt
 
 # IDE/editor
 .vscode/
@@ -22,7 +24,8 @@ vendor/
 .env
 
 # Database & generated files
-database.json
+# although it's REALLY not recommended to use a file as database, i opted to do so for the purposes of this test. i would never do such thing in production.
+# database.json
 
 # Coverage reports
 coverage.out
