@@ -8,6 +8,8 @@ Also, with the K.I.S.S. strategy in mind, i opted for working with a json file a
 
 The auth package is now covered by dedicated tests for JWT generation, login, and authorization middleware.
 
+The project test coverage was kept above 85%
+
 ## Project Overview
 
 This project follows a clean package structure:
