@@ -97,6 +97,12 @@ func TestCreateProduct(t *testing.T) {
 	assert.Greater(t, created.ID, 0)
 	assert.Equal(t, "Test Create", created.Name)
 
+	// Clean up: delete the created product
+	w = httptest.NewRecorder()
+	req, _ = http.NewRequest("DELETE", "/products/"+strconv.Itoa(created.ID), nil)
+	r.ServeHTTP(w, req)
+	assert.Equal(t, http.StatusOK, w.Code)
+
 	// Test validation: empty name
 	invalidProduct := model.Product{
 		Name:  "",
@@ -198,6 +204,12 @@ func TestUpdateProduct(t *testing.T) {
 	req.Header.Set("Content-Type", "application/json")
 	r.ServeHTTP(w, req)
 	assert.Equal(t, http.StatusBadRequest, w.Code)
+
+	// Clean up: delete the created product
+	w = httptest.NewRecorder()
+	req, _ = http.NewRequest("DELETE", "/products/"+strconv.Itoa(created.ID), nil)
+	r.ServeHTTP(w, req)
+	assert.Equal(t, http.StatusOK, w.Code)
 }
 
 func TestDeleteProduct(t *testing.T) {

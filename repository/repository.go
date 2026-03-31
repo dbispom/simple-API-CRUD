@@ -129,7 +129,7 @@ func (r *ProductRepositoryImpl) UpdateProduct(id int, updatedProduct model.Produ
 // DeleteProduct deletes a product by ID
 func (r *ProductRepositoryImpl) DeleteProduct(id int) error {
     log.Printf("Repository: Deleting product with ID %d", id)
-    products, err := LoadProducts()
+    products, err := r.LoadProducts()
     if err != nil {
         log.Printf("Repository: Error loading products: %v", err)
         return err
