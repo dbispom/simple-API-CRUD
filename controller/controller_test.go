@@ -10,9 +10,18 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
+	"project/controller"
 	"project/model"
+	"project/repository"
 	"project/router"
 )
+
+func TestMain(m *testing.M) {
+	// Setup repository for tests
+	repo := &repository.ProductRepositoryImpl{}
+	controller.SetProductRepository(repo)
+	m.Run()
+}
 
 func TestGetProducts(t *testing.T) {
 	// Test GET /products endpoint

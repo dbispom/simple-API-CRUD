@@ -3,6 +3,8 @@ package main
 import (
 	"log"
 
+	"project/controller"
+	"project/repository"
 	"project/router"
 )
 
@@ -15,6 +17,11 @@ func main() {
 	}()
 
 	log.Println("Main: Starting application")
+	
+	// Initialize repository
+	repo := &repository.ProductRepositoryImpl{}
+	controller.SetProductRepository(repo)
+	
 	r := router.SetupRouter()
 	log.Println("Main: Router setup complete, starting server")
 	r.Run()

@@ -8,16 +8,31 @@ import (
     "github.com/gin-gonic/gin"
 
     "project/model"
-    "project/repository"
 )
+
+// ProductRepository defines the interface for product data operations
+type ProductRepository interface {
+    LoadProducts() (model.Products, error)
+    GetProductByID(id int) (*model.Product, error)
+    CreateProduct(product model.Product) (*model.Product, error)
+    UpdateProduct(id int, product model.Product) (*model.Product, error)
+    DeleteProduct(id int) error
+}
+
+// SetProductRepository sets the repository implementation
+var productRepo ProductRepository
+
+func SetProductRepository(repo ProductRepository) {
+    productRepo = repo
+}
 
 // GetProducts handles GET /products
 func GetProducts(c *gin.Context) {
     log.Println("Controller: Handling GET /products")
-    products, err := repository.LoadProducts()
+    products, err := productRepo.LoadProducts()
     if err != nil {
         log.Printf("Controller: Error loading products: %v", err)
-        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load products"})
         return
     }
     log.Printf("Controller: Returning %d products", len(products))
@@ -31,13 +46,13 @@ func GetProduct(c *gin.Context) {
     id, err := strconv.Atoi(idStr)
     if err != nil {
         log.Printf("Controller: Invalid ID format: %s", idStr)
-        c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+        c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID format"})
         return
     }
-    product, err := repository.GetProductByID(id)
+    product, err := productRepo.GetProductByID(id)
     if err != nil {
         log.Printf("Controller: Product with ID %d not found: %v", id, err)
-        c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+        c.JSON(http.StatusNotFound, gin.H{"error": "Product not found"})
         return
     }
     log.Printf("Controller: Returning product with ID %d", id)
@@ -66,7 +81,7 @@ func CreateProduct(c *gin.Context) {
         return
     }
 
-    createdProduct, err := repository.CreateProduct(product)
+    createdProduct, err := productRepo.CreateProduct(product)
     if err != nil {
         log.Printf("Controller: Error creating product: %v", err)
         c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create product"})
@@ -105,7 +120,7 @@ func UpdateProduct(c *gin.Context) {
         return
     }
 
-    updatedProduct, err := repository.UpdateProduct(id, product)
+    updatedProduct, err := productRepo.UpdateProduct(id, product)
     if err != nil {
         log.Printf("Controller: Error updating product with ID %d: %v", id, err)
         c.JSON(http.StatusNotFound, gin.H{"error": "Product not found or update failed"})
@@ -122,13 +137,13 @@ func DeleteProduct(c *gin.Context) {
     id, err := strconv.Atoi(idStr)
     if err != nil {
         log.Printf("Controller: Invalid ID format: %s", idStr)
-        c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID"})
+        c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid ID format"})
         return
     }
-    err = repository.DeleteProduct(id)
+    err = productRepo.DeleteProduct(id)
     if err != nil {
         log.Printf("Controller: Error deleting product with ID %d: %v", id, err)
-        c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+        c.JSON(http.StatusNotFound, gin.H{"error": "Product not found"})
         return
     }
     log.Printf("Controller: Product with ID %d deleted", id)

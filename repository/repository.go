@@ -12,8 +12,11 @@ import (
 
 const dbFile = "database.json"
 
+// ProductRepositoryImpl implements the ProductRepository interface
+type ProductRepositoryImpl struct{}
+
 // LoadProducts loads all products from the database file
-func LoadProducts() (model.Products, error) {
+func (r *ProductRepositoryImpl) LoadProducts() (model.Products, error) {
     log.Println("Repository: Loading products from database.json")
     file, err := os.Open(dbFile)
     if err != nil {
@@ -38,7 +41,7 @@ func LoadProducts() (model.Products, error) {
 }
 
 // SaveProducts saves all products to the database file
-func SaveProducts(products model.Products) error {
+func (r *ProductRepositoryImpl) SaveProducts(products model.Products) error {
     log.Printf("Repository: Saving %d products to database.json", len(products))
     data, err := json.MarshalIndent(products, "", "  ")
     if err != nil {
@@ -55,9 +58,9 @@ func SaveProducts(products model.Products) error {
 }
 
 // GetProductByID retrieves a product by ID
-func GetProductByID(id int) (*model.Product, error) {
+func (r *ProductRepositoryImpl) GetProductByID(id int) (*model.Product, error) {
     log.Printf("Repository: Retrieving product with ID %d", id)
-    products, err := LoadProducts()
+    products, err := r.LoadProducts()
     if err != nil {
         log.Printf("Repository: Error loading products: %v", err)
         return nil, err
@@ -73,9 +76,9 @@ func GetProductByID(id int) (*model.Product, error) {
 }
 
 // CreateProduct adds a new product
-func CreateProduct(product model.Product) (*model.Product, error) {
+func (r *ProductRepositoryImpl) CreateProduct(product model.Product) (*model.Product, error) {
     log.Printf("Repository: Creating new product: %s", product.Name)
-    products, err := LoadProducts()
+    products, err := r.LoadProducts()
     if err != nil {
         log.Printf("Repository: Error loading products: %v", err)
         return nil, err
@@ -89,7 +92,7 @@ func CreateProduct(product model.Product) (*model.Product, error) {
     }
     product.ID = maxID + 1
     products = append(products, product)
-    err = SaveProducts(products)
+    err = r.SaveProducts(products)
     if err != nil {
         log.Printf("Repository: Error saving products: %v", err)
         return nil, err
@@ -99,9 +102,9 @@ func CreateProduct(product model.Product) (*model.Product, error) {
 }
 
 // UpdateProduct updates an existing product
-func UpdateProduct(id int, updatedProduct model.Product) (*model.Product, error) {
+func (r *ProductRepositoryImpl) UpdateProduct(id int, updatedProduct model.Product) (*model.Product, error) {
     log.Printf("Repository: Updating product with ID %d", id)
-    products, err := LoadProducts()
+    products, err := r.LoadProducts()
     if err != nil {
         log.Printf("Repository: Error loading products: %v", err)
         return nil, err
@@ -110,7 +113,7 @@ func UpdateProduct(id int, updatedProduct model.Product) (*model.Product, error)
         if p.ID == id {
             updatedProduct.ID = id
             products[i] = updatedProduct
-            err = SaveProducts(products)
+            err = r.SaveProducts(products)
             if err != nil {
                 log.Printf("Repository: Error saving products: %v", err)
                 return nil, err
@@ -124,7 +127,7 @@ func UpdateProduct(id int, updatedProduct model.Product) (*model.Product, error)
 }
 
 // DeleteProduct deletes a product by ID
-func DeleteProduct(id int) error {
+func (r *ProductRepositoryImpl) DeleteProduct(id int) error {
     log.Printf("Repository: Deleting product with ID %d", id)
     products, err := LoadProducts()
     if err != nil {
@@ -134,7 +137,7 @@ func DeleteProduct(id int) error {
     for i, p := range products {
         if p.ID == id {
             products = append(products[:i], products[i+1:]...)
-            err = SaveProducts(products)
+            err = r.SaveProducts(products)
             if err != nil {
                 log.Printf("Repository: Error saving products: %v", err)
                 return err
