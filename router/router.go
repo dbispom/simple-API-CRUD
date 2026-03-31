@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"project/auth"
 	"project/controller"
 )
 
@@ -32,13 +33,16 @@ func SetupRouter() *gin.Engine {
 		})
 	})
 
-	// Product routes
-	log.Println("Router: Registering product routes")
-	r.GET("/products", controller.GetProducts)
-	r.GET("/products/:id", controller.GetProduct)
-	r.POST("/products", controller.CreateProduct)
-	r.PUT("/products/:id", controller.UpdateProduct)
-	r.DELETE("/products/:id", controller.DeleteProduct)
+	r.POST("/login", auth.LoginHandler)
+
+	// Product routes require a valid JWT token.
+	log.Println("Router: Registering protected product routes")
+	productGroup := r.Group("/", auth.JWTAuthMiddleware())
+	productGroup.GET("products", controller.GetProducts)
+	productGroup.GET("products/:id", controller.GetProduct)
+	productGroup.POST("products", controller.CreateProduct)
+	productGroup.PUT("products/:id", controller.UpdateProduct)
+	productGroup.DELETE("products/:id", controller.DeleteProduct)
 
 	log.Println("Router: Route setup complete")
 	return r

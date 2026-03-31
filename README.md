@@ -4,7 +4,9 @@ A small Go REST API built with `gin` for managing products using a simple JSON-b
 
 Since the test stated to build a simplified backend API to be consumed by an item comparison feature, i opted to make a simple MVC application. Although not the latest and greatest architecture around, it seem to suit the task well, since it doesn't have any business rules to be had on this application.
 
-Also, with the K.I.S.S. strategy in mind, i opted for working with a json file as database to simplify the setup and remove any dependency of tecnologies other than go. 
+Also, with the K.I.S.S. strategy in mind, i opted for working with a json file as database to simplify the setup and remove any dependency of tecnologies other than go.
+
+The auth package is now covered by dedicated tests for JWT generation, login, and authorization middleware.
 
 ## Project Overview
 
@@ -20,7 +22,7 @@ The repository stores products in `database.json`.
 
 ## API Design
 
-The API exposes a standard CRUD interface for `Product` resources.
+The API exposes a standard CRUD interface for `Product` resources, with JWT authentication protecting product operations.
 
 ### Resource
 
@@ -46,6 +48,11 @@ Fields:
 | `POST` | `/products` | Create a new product |
 | `PUT` | `/products/:id` | Update an existing product by ID |
 | `DELETE` | `/products/:id` | Delete a product by ID |
+| `POST` | `/login` | Authenticate and receive a JWT token |
+
+### Authentication
+
+Product CRUD routes are protected by JWT authentication. Use `POST /login` with valid credentials to receive a bearer token, then include the header `Authorization: Bearer <token>` in requests to `/products` endpoints.
 
 ### JSON Example
 
