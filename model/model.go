@@ -1,10 +1,8 @@
 package model
 
 import (
-    "encoding/json"
     "fmt"
     "log"
-    "strings"
 )
 // Product represents a product with its details
 type Product struct {

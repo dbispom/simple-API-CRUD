@@ -1,11 +1,11 @@
 package repository
 
 import (
-	"os"
 	"testing"
-	"project/model"
 
 	"github.com/stretchr/testify/assert"
+
+	"project/model"
 )
 
 func TestLoadProducts(t *testing.T) {

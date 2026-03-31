@@ -7,10 +7,11 @@ import (
 	"net/http/httptest"
 	"strconv"
 	"testing"
-	"project/model"
-	"project/router"
 
 	"github.com/stretchr/testify/assert"
+
+	"project/model"
+	"project/router"
 )
 
 func TestGetProducts(t *testing.T) {

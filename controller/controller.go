@@ -3,11 +3,12 @@ package controller
 import (
     "log"
     "net/http"
-    "project/model"
-    "project/repository"
     "strconv"
 
     "github.com/gin-gonic/gin"
+
+    "project/model"
+    "project/repository"
 )
 
 // GetProducts handles GET /products
