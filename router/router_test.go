@@ -93,6 +93,24 @@ func TestLoginRouteReturnsToken(t *testing.T) {
 	assert.Equal(t, "admin", claims.Username)
 }
 
+func TestRateLimitAppliesToPingEndpoint(t *testing.T) {
+	r := SetupRouter()
+
+	for i := 0; i < 5; i++ {
+		w := httptest.NewRecorder()
+		req, _ := http.NewRequest("GET", "/ping", nil)
+		r.ServeHTTP(w, req)
+		assert.Equal(t, http.StatusOK, w.Code)
+	}
+
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("GET", "/ping", nil)
+	r.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusTooManyRequests, w.Code)
+	assert.JSONEq(t, `{"error":"Too many requests"}`, w.Body.String())
+}
+
 func TestProductsRouteRequiresAuthentication(t *testing.T) {
 	controller.SetProductRepository(&fakeRepo{})
 	r := SetupRouter()

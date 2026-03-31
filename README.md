@@ -8,7 +8,9 @@ Also, with the K.I.S.S. strategy in mind, i opted for working with a json file a
 
 The auth package is now covered by dedicated tests for JWT generation, login, and authorization middleware.
 
-The project test coverage was kept above 85%
+Also added a simple rate limit logic to mitigate any DDOS attach that the application should receive.
+
+The project test coverage was kept above 85%.
 
 ## Project Overview
 
@@ -55,6 +57,10 @@ Fields:
 ### Authentication
 
 Product CRUD routes are protected by JWT authentication. Use `POST /login` with valid credentials to receive a bearer token, then include the header `Authorization: Bearer <token>` in requests to `/products` endpoints.
+
+### Rate Limiting
+
+All endpoints are rate limited to 5 requests per second. When the limit is exceeded, the API responds with `429 Too Many Requests` and a JSON body: `{"error":"Too many requests"}`.
 
 ### JSON Example
 
