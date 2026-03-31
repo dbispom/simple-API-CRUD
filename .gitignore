@@ -1,1 +1,31 @@
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test output
 result.xml
+*.out
+
+# IDE/editor
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Dependency directories
+vendor/
+
+# Local configuration
+.env
+
+# Database & generated files
+database.json
+
+# Coverage reports
+coverage.out
+
+# Modules
+go.sum
