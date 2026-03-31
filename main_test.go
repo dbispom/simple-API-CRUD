@@ -23,15 +23,31 @@ func TestPingRoute(t *testing.T) {
 	assert.Equal(t, `{"message":"pong"}`, w.Body.String())
 }
 
-func TestRootRoute(t *testing.T) {
-	// Test the root / endpoint
-	// Verifies that the root route returns status 200 and welcome message
-	r := router.SetupRouter()
+func TestNewAppRegistersRoutes(t *testing.T) {
+	// Test that main application initialization registers expected routes
+	r := newApp()
 
-	w := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/", nil)
-	r.ServeHTTP(w, req)
+	routes := r.Routes()
+	havePing := false
+	haveGetProducts := false
+	havePostProducts := false
+	for _, route := range routes {
+		switch route.Path {
+		case "/ping":
+			if route.Method == "GET" {
+				havePing = true
+			}
+		case "/products":
+			if route.Method == "GET" {
+				haveGetProducts = true
+			}
+			if route.Method == "POST" {
+				havePostProducts = true
+			}
+		}
+	}
 
-	assert.Equal(t, http.StatusOK, w.Code)
-	assert.Equal(t, `{"message":"Hello from GO!"}`, w.Body.String())
+	assert.True(t, havePing)
+	assert.True(t, haveGetProducts)
+	assert.True(t, havePostProducts)
 }

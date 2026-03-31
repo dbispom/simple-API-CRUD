@@ -40,7 +40,6 @@ Fields:
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/` | Health / root endpoint returning a welcome message |
 | `GET` | `/ping` | Health check returning `pong` |
 | `GET` | `/products` | Retrieve all products |
 | `GET` | `/products/:id` | Retrieve a single product by ID |
@@ -103,7 +102,7 @@ The project includes tests for:
 
 - repository persistence behavior
 - controller request handling
-- root and ping routes
+- ping and product routes
 
 ## Notes
 

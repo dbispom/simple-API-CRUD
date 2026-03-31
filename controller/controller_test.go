@@ -3,6 +3,7 @@ package controller
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -28,6 +29,28 @@ func useTestDBFile(t *testing.T) {
 		repository.DBFile = oldDB
 		os.Remove(tmpFile)
 	})
+}
+
+type failingRepo struct{}
+
+func (r *failingRepo) LoadProducts() (model.Products, error) {
+	return nil, errors.New("repo failure")
+}
+
+func (r *failingRepo) GetProductByID(id int) (*model.Product, error) {
+	return nil, errors.New("repo failure")
+}
+
+func (r *failingRepo) CreateProduct(product model.Product) (*model.Product, error) {
+	return nil, errors.New("repo failure")
+}
+
+func (r *failingRepo) UpdateProduct(id int, product model.Product) (*model.Product, error) {
+	return nil, errors.New("repo failure")
+}
+
+func (r *failingRepo) DeleteProduct(id int) error {
+	return errors.New("repo failure")
 }
 
 func setupTestRouter(t *testing.T) *gin.Engine {
@@ -157,6 +180,80 @@ func TestCreateProduct(t *testing.T) {
 
 	// Clean up
 	// Note: In a real test, you might want to delete, but for simplicity, assume it's ok
+}
+
+func TestCreateProductInvalidJSON(t *testing.T) {
+	r := setupTestRouter(t)
+
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("POST", "/products", bytes.NewBuffer([]byte(`{"name": "Test"`)))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestCreateProductRepoError(t *testing.T) {
+	useTestDBFile(t)
+	SetProductRepository(&failingRepo{})
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("POST", "/products", bytes.NewBuffer([]byte(`{"name":"Repo Test","price":9.99}`)))
+	c.Request.Header.Set("Content-Type", "application/json")
+
+	CreateProduct(c)
+	assert.Equal(t, http.StatusInternalServerError, w.Code)
+}
+
+func TestGetProductsRepoError(t *testing.T) {
+	useTestDBFile(t)
+	SetProductRepository(&failingRepo{})
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("GET", "/products", nil)
+
+	GetProducts(c)
+	assert.Equal(t, http.StatusInternalServerError, w.Code)
+}
+
+func TestUpdateProductInvalidJSON(t *testing.T) {
+	r := setupTestRouter(t)
+
+	w := httptest.NewRecorder()
+	req, _ := http.NewRequest("PUT", "/products/1", bytes.NewBuffer([]byte(`{"name": "Test"`)))
+	req.Header.Set("Content-Type", "application/json")
+	r.ServeHTTP(w, req)
+
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestUpdateProductRepoError(t *testing.T) {
+	useTestDBFile(t)
+	SetProductRepository(&failingRepo{})
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("PUT", "/products/1", bytes.NewBuffer([]byte(`{"name":"Repo Test","price":9.99}`)))
+	c.Request.Header.Set("Content-Type", "application/json")
+	c.Params = gin.Params{{Key: "id", Value: "1"}}
+
+	UpdateProduct(c)
+	assert.Equal(t, http.StatusNotFound, w.Code)
+}
+
+func TestDeleteProductRepoError(t *testing.T) {
+	useTestDBFile(t)
+	SetProductRepository(&failingRepo{})
+
+	w := httptest.NewRecorder()
+	c, _ := gin.CreateTestContext(w)
+	c.Request, _ = http.NewRequest("DELETE", "/products/1", nil)
+	c.Params = gin.Params{{Key: "id", Value: "1"}}
+
+	DeleteProduct(c)
+	assert.Equal(t, http.StatusNotFound, w.Code)
 }
 
 func TestUpdateProduct(t *testing.T) {

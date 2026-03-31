@@ -25,13 +25,6 @@ func SetupRouter() *gin.Engine {
 		})
 	}))
 
-	r.GET("/", func(c *gin.Context) {
-		log.Println("Router: Handling GET /")
-		c.JSON(http.StatusOK, gin.H{
-			"message": "Hello from GO!",
-		})
-	})
-
 	r.GET("/ping", func(c *gin.Context) {
 		log.Println("Router: Handling GET /ping")
 		c.JSON(http.StatusOK, gin.H{
