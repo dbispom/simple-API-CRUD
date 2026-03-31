@@ -3,29 +3,54 @@ package controller
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strconv"
 	"testing"
+	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 
 	"project/model"
 	"project/repository"
-	"project/router"
 )
 
-func TestMain(m *testing.M) {
-	// Setup repository for tests
+func useTestDBFile(t *testing.T) {
+	t.Helper()
+	tmpFile := filepath.Join(os.TempDir(), fmt.Sprintf("controller_test_db_%d.json", time.Now().UnixNano()))
+	oldDB := repository.DBFile
+	repository.DBFile = tmpFile
+	t.Cleanup(func() {
+		repository.DBFile = oldDB
+		os.Remove(tmpFile)
+	})
+}
+
+func setupTestRouter(t *testing.T) *gin.Engine {
+	useTestDBFile(t)
 	repo := &repository.ProductRepositoryImpl{}
-	controller.SetProductRepository(repo)
-	m.Run()
+	SetProductRepository(repo)
+	r := gin.Default()
+	r.GET("/products", GetProducts)
+	r.GET("/products/:id", GetProduct)
+	r.POST("/products", CreateProduct)
+	r.PUT("/products/:id", UpdateProduct)
+	r.DELETE("/products/:id", DeleteProduct)
+	return r
 }
 
 func TestGetProducts(t *testing.T) {
 	// Test GET /products endpoint
 	// Verifies that all products are returned with status 200
-	r := router.SetupRouter()
+	r := setupTestRouter(t)
+
+	repo := &repository.ProductRepositoryImpl{}
+	_, err := repo.CreateProduct(model.Product{Name: "Seed Product", Price: 1.99})
+	assert.NoError(t, err)
 
 	w := httptest.NewRecorder()
 	req, _ := http.NewRequest("GET", "/products", nil)
@@ -33,7 +58,7 @@ func TestGetProducts(t *testing.T) {
 
 	assert.Equal(t, http.StatusOK, w.Code)
 	var products model.Products
-	err := json.Unmarshal(w.Body.Bytes(), &products)
+	err = json.Unmarshal(w.Body.Bytes(), &products)
 	assert.NoError(t, err)
 	assert.Greater(t, len(products), 0)
 }
@@ -41,18 +66,22 @@ func TestGetProducts(t *testing.T) {
 func TestGetProduct(t *testing.T) {
 	// Test GET /products/:id endpoint
 	// Tests retrieving existing and non-existing products
-	r := router.SetupRouter()
+	r := setupTestRouter(t)
+
+	repo := &repository.ProductRepositoryImpl{}
+	created, err := repo.CreateProduct(model.Product{Name: "Get Product", Price: 2.99})
+	assert.NoError(t, err)
 
 	// Test existing product
 	w := httptest.NewRecorder()
-	req, _ := http.NewRequest("GET", "/products/1", nil)
+	req, _ := http.NewRequest("GET", fmt.Sprintf("/products/%d", created.ID), nil)
 	r.ServeHTTP(w, req)
 
 	assert.Equal(t, http.StatusOK, w.Code)
 	var product model.Product
-	err := json.Unmarshal(w.Body.Bytes(), &product)
+	err = json.Unmarshal(w.Body.Bytes(), &product)
 	assert.NoError(t, err)
-	assert.Equal(t, 1, product.ID)
+	assert.Equal(t, created.ID, product.ID)
 
 	// Test non-existing product
 	w = httptest.NewRecorder()
@@ -72,7 +101,7 @@ func TestGetProduct(t *testing.T) {
 func TestCreateProduct(t *testing.T) {
 	// Test POST /products endpoint
 	// Verifies that a new product can be created via HTTP request
-	r := router.SetupRouter()
+	r := setupTestRouter(t)
 
 	newProduct := model.Product{
 		Name:           "Test Create",
@@ -133,7 +162,7 @@ func TestCreateProduct(t *testing.T) {
 func TestUpdateProduct(t *testing.T) {
 	// Test PUT /products/:id endpoint
 	// Verifies that an existing product can be updated via HTTP request
-	r := router.SetupRouter()
+	r := setupTestRouter(t)
 
 	// First create a product
 	newProduct := model.Product{
@@ -214,7 +243,7 @@ func TestUpdateProduct(t *testing.T) {
 func TestDeleteProduct(t *testing.T) {
 	// Test DELETE /products/:id endpoint
 	// Verifies that a product can be deleted via HTTP request
-	r := router.SetupRouter()
+	r := setupTestRouter(t)
 
 	// Create a product to delete
 	newProduct := model.Product{

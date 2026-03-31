@@ -10,15 +10,15 @@ import (
     "project/model"
 )
 
-const dbFile = "database.json"
+var DBFile = "database.json"
 
 // ProductRepositoryImpl implements the ProductRepository interface
 type ProductRepositoryImpl struct{}
 
 // LoadProducts loads all products from the database file
 func (r *ProductRepositoryImpl) LoadProducts() (model.Products, error) {
-    log.Println("Repository: Loading products from database.json")
-    file, err := os.Open(dbFile)
+    log.Printf("Repository: Loading products from %s", DBFile)
+    file, err := os.Open(DBFile)
     if err != nil {
         if os.IsNotExist(err) {
             log.Println("Repository: Database file does not exist, initializing with empty products")
@@ -42,13 +42,13 @@ func (r *ProductRepositoryImpl) LoadProducts() (model.Products, error) {
 
 // SaveProducts saves all products to the database file
 func (r *ProductRepositoryImpl) SaveProducts(products model.Products) error {
-    log.Printf("Repository: Saving %d products to database.json", len(products))
+    log.Printf("Repository: Saving %d products to %s", len(products), DBFile)
     data, err := json.MarshalIndent(products, "", "  ")
     if err != nil {
         log.Printf("Repository: Error marshaling products: %v", err)
         return err
     }
-    err = ioutil.WriteFile(dbFile, data, 0644)
+    err = ioutil.WriteFile(DBFile, data, 0644)
     if err != nil {
         log.Printf("Repository: Error writing to database file: %v", err)
         return err

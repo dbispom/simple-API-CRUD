@@ -1,32 +1,51 @@
 package repository
 
 import (
+	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 
 	"project/model"
 )
 
+func newTestRepo(t *testing.T) *ProductRepositoryImpl {
+	t.Helper()
+	tmpFile := filepath.Join(os.TempDir(), fmt.Sprintf("repo_test_db_%d.json", time.Now().UnixNano()))
+	oldDB := DBFile
+	DBFile = tmpFile
+	t.Cleanup(func() {
+		DBFile = oldDB
+		os.Remove(tmpFile)
+	})
+	return &ProductRepositoryImpl{}
+}
+
 func TestLoadProducts(t *testing.T) {
-	// Test loading all products from database.json
-	// Verifies that products can be loaded without error and returns a non-empty slice
-	repo := &ProductRepositoryImpl{}
+	// Test loading all products from a fresh temporary database file
+	// Verifies that products can be loaded without error and returns an initialized slice
+	repo := newTestRepo(t)
 	products, err := repo.LoadProducts()
 	assert.NoError(t, err)
 	assert.NotNil(t, products)
-	assert.Greater(t, len(products), 0)
+	assert.Empty(t, products)
 }
 
 func TestGetProductByID(t *testing.T) {
 	// Test retrieving a product by ID
 	// Tests both existing and non-existing product scenarios
-	repo := &ProductRepositoryImpl{}
-	// Test existing product
-	product, err := repo.GetProductByID(1)
+	repo := newTestRepo(t)
+	created, err := repo.CreateProduct(model.Product{Name: "GetByID Test", Price: 9.99})
+	assert.NoError(t, err)
+	assert.NotNil(t, created)
+
+	product, err := repo.GetProductByID(created.ID)
 	assert.NoError(t, err)
 	assert.NotNil(t, product)
-	assert.Equal(t, 1, product.ID)
+	assert.Equal(t, created.ID, product.ID)
 
 	// Test non-existing product
 	product, err = repo.GetProductByID(999)
@@ -37,7 +56,7 @@ func TestGetProductByID(t *testing.T) {
 func TestCreateProduct(t *testing.T) {
 	// Test creating a new product
 	// Verifies that a new product is assigned an ID and saved to the database
-	repo := &ProductRepositoryImpl{}
+	repo := newTestRepo(t)
 	originalProducts, _ := repo.LoadProducts()
 	newProduct := model.Product{
 		Name:           "Test Product",
@@ -63,7 +82,7 @@ func TestCreateProduct(t *testing.T) {
 func TestUpdateProduct(t *testing.T) {
 	// Test updating an existing product
 	// Verifies that product details can be updated and persisted
-	repo := &ProductRepositoryImpl{}
+	repo := newTestRepo(t)
 	// First create a product
 	newProduct := model.Product{
 		Name:           "Update Test",
@@ -100,7 +119,7 @@ func TestUpdateProduct(t *testing.T) {
 func TestDeleteProduct(t *testing.T) {
 	// Test deleting a product by ID
 	// Verifies that products can be removed from the database
-	repo := &ProductRepositoryImpl{}
+	repo := newTestRepo(t)
 	// Create a product to delete
 	newProduct := model.Product{
 		Name:           "Delete Test",
@@ -128,9 +147,9 @@ func TestDeleteProduct(t *testing.T) {
 }
 
 func TestSaveProducts(t *testing.T) {
-	// Test saving products to database.json
+	// Test saving products to a temporary database file
 	// Verifies that the save operation works and data can be reloaded
-	repo := &ProductRepositoryImpl{}
+	repo := newTestRepo(t)
 	originalProducts, _ := repo.LoadProducts()
 	testProducts := model.Products{
 		{ID: 1, Name: "Test1"},
