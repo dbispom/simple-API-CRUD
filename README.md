@@ -1,6 +1,10 @@
 # Product API
 
-A small Go REST API built with `gin` for managing products using a simple JSON-backed repository.
+A small Go REST API built with `gin` for managing products using a simple JSON-backed repository. 
+
+Since the test stated to build a simplified backend API to be consumed by an item comparison feature, i opted to make a simple MVC application. Although not the latest and greatest architecture around, it seem to suit the task well, since it doesn't have any business rules to be had on this application.
+
+Also, with the K.I.S.S. strategy in mind, i opted for working with a json file as database to simplify the setup and remove any dependency of tecnologies other than go. 
 
 ## Project Overview
 
